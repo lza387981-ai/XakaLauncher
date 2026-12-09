@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.xaka.launcher.bedrock'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.xaka.launcher.bedrock'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+}
