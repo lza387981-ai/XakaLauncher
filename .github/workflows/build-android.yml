@@ -1,50 +1,45 @@
-name: Build XakaLauncher Android APK
+name: Build XakaLauncher Bedrock APK
 
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'bedrock-android/**'
+      - '.github/workflows/build-android.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  build-android:
+  build-bedrock:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout XakaLauncher build configuration
+      - name: Checkout XakaLauncher
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: |
-            8
-            17
+          java-version: '17'
 
-      - name: Checkout Android Minecraft runtime
-        run: |
-          git clone --recursive --depth 1 --branch v3_openjdk https://github.com/AngelAuraMC/Amethyst-Android.git android-source
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Apply XakaLauncher app branding
-        working-directory: android-source
-        shell: bash
-        run: |
-          find app_pojavlauncher/src/main/res -name 'strings.xml' -print0 |
-            xargs -0 -r sed -i 's#<string name="app_name">[^<]*</string>#<string name="app_name">XakaLauncher</string>#g'
-          echo "Application label branding applied. Upstream license and notices are preserved."
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
-      - name: Build debug APK
-        working-directory: android-source
-        run: |
-          chmod +x gradlew
-          ./gradlew :app_pojavlauncher:assembleDebug --no-daemon
+      - name: Build Bedrock launcher APK
+        working-directory: bedrock-android
+        run: gradle :app:assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: XakaLauncher-Android-debug
-          path: android-source/app_pojavlauncher/build/outputs/apk/debug/*.apk
+          name: XakaLauncher-Bedrock-debug
+          path: bedrock-android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
