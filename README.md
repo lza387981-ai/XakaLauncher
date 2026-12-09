@@ -44,3 +44,12 @@ GitHub Actions also builds a self-contained Windows x64 executable on pushes to 
 - Offline nicknames do not replace Microsoft authentication on online-mode servers.
 - Offline profiles are not Microsoft accounts and cannot join online-mode servers that require official authentication.
 - Fabric is wired into the Play flow. Forge is wired for Minecraft 1.20.1; the current Forge installer package documents tested support through 1.20.1. Forge is not offered for newer versions in this build.
+
+
+## Android Bedrock launcher
+
+The native Android project is in `bedrock-android/`. It builds a separate XakaLauncher Bedrock APK that detects and opens the official Minecraft Bedrock app (`com.mojang.minecraftpe`) when installed. If Bedrock is missing, it offers the official Google Play listing. The launcher does not bundle, download, unlock, or modify Minecraft itself.
+
+The first Android milestone includes a purple launcher screen, Bedrock installation detection, launch handoff, and an experimental file handoff for resource packs/add-ons. Pack import behavior depends on the installed Minecraft version and Android file-provider behavior and needs device testing.
+
+Build with the `Build XakaLauncher Bedrock APK` GitHub Actions workflow. The earlier Amethyst/Java test build is not the Bedrock launcher.
