@@ -39,6 +39,20 @@ jobs:
         working-directory: bedrock-android
         run: gradle :app:assembleDebug --no-daemon
 
+      - name: Validate APK package
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="bedrock-android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          unzip -t "$APK"
+          unzip -l "$APK" | grep -q 'classes2.dex'
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          "$AAPT" dump badging "$APK" | grep -q "package: name='com.xaka.launcher.bedrock'"
+          "$AAPT" dump badging "$APK" | grep -q "launchable-activity: name='com.xaka.launcher.bedrock.MainActivity'"
+          echo "Validated APK size: $(stat -c%s "$APK") bytes"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
