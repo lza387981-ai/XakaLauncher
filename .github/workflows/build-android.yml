@@ -1,0 +1,49 @@
+name: Build XakaLauncher Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout XakaLauncher build configuration
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Checkout Android Minecraft runtime
+        run: |
+          git clone --recursive --depth 1 --branch v3_openjdk https://github.com/AngelAuraMC/Amethyst-Android.git android-source
+
+      - name: Apply XakaLauncher app branding
+        working-directory: android-source
+        shell: bash
+        run: |
+          find app_pojavlauncher/src/main/res -name 'strings.xml' -print0 |
+            xargs -0 -r sed -i 's#<string name="app_name">[^<]*</string>#<string name="app_name">XakaLauncher</string>#g'
+          echo "Application label branding applied. Upstream license and notices are preserved."
+
+      - name: Build debug APK
+        working-directory: android-source
+        run: |
+          chmod +x gradlew
+          ./gradlew :app_pojavlauncher:assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: XakaLauncher-Android-debug
+          path: android-source/app_pojavlauncher/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
